@@ -1,4 +1,4 @@
-# snowflake_masking_module
+# Snowflake Masking Policy Module
 
 Creates Snowflake masking policies from a map, one per entry.
 **Holds no masking rules**: the calling repo writes every body, so each
@@ -26,7 +26,7 @@ The rule lives in the calling repo:
 ```hcl
 locals {
   unmask_condition = join("\n    OR ", flatten([
-    for r in var.pii_roles : [
+    for r in var.authorized_roles : [
       "IS_ROLE_IN_SESSION('${upper(r)}')",
       "ARRAY_CONTAINS('${upper(r)}'::VARIANT, PARSE_JSON(CURRENT_AVAILABLE_ROLES()))",
     ]
@@ -34,12 +34,12 @@ locals {
 }
 
 module "masking_policies" {
-  source   = "git::https://github.com/007ekho/snowflake_masking_module.git?ref=v1.0.0"
-  database = "GOVERNANCE"
-  schema   = "TAG_SCHEMA"
+  source   = "git::https://github.com/YOUR_ORGANIZATION/snowflake_masking_module.git?ref=v1.0.0"
+  database = "GOVERNANCE_DATABASE"
+  schema   = "POLICY_SCHEMA"
 
   policies = {
-    MASK_EMAIL = {
+    MASK_PERSONAL_DATA = {
       data_type = "VARCHAR"
       body      = <<-SQL
         CASE
@@ -54,7 +54,7 @@ module "masking_policies" {
 
 ## Conditional masking
 ```hcl
-MASK_EMAIL_CONSENT = {
+MASK_PERSONAL_DATA_CONSENT = {
   data_type       = "VARCHAR"
   extra_arguments = [{ name = "CONSENT", type = "BOOLEAN" }]
   body            = "CASE WHEN CONSENT THEN VAL ELSE '***MASKED***' END"
