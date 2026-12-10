@@ -21,6 +21,6 @@ resource "snowflake_masking_policy" "this" {
   lifecycle {
     # Changing data_type or arguments replaces the policy. Snowflake refuses
     # to drop a policy still bound to a tag or column.
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }
